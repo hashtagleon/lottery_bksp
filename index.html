@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>লটারী অ্যাপ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f3f4f6;
+            /* Disable text selection */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .number-animation {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-100 to-purple-100">
+
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        <!-- Header -->
+        <div class="bg-blue-600 p-6 text-center">
+            <h1 class="text-3xl font-bold text-white mb-2"><i class="fas fa-ticket-alt mr-2"></i>লটারী ড্র</h1>
+            <p class="text-blue-100 text-sm">আপনার ভাগ্য পরীক্ষা করুন!</p>
+        </div>
+
+        <!-- Setup Section -->
+        <div id="setup-section" class="p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="min-num">
+                        সর্বনিম্ন সংখ্যা
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="min-num" type="number" value="1">
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="max-num">
+                        সর্বোচ্চ সংখ্যা
+                    </label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="max-num" type="number" value="10">
+                </div>
+            </div>
+            
+            <div id="error-msg" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded text-sm text-center">
+                দয়া করে সঠিক সংখ্যা দিন (সর্বনিম্ন < সর্বোচ্চ)
+            </div>
+
+            <button onclick="startGame()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition duration-200 shadow-lg transform active:scale-95">
+                শুরু করুন
+            </button>
+        </div>
+
+        <!-- Game Section (Initially Hidden) -->
+        <div id="game-section" class="hidden p-6 text-center">
+            
+            <!-- Result Display Circle -->
+            <div class="flex justify-center mb-8 relative">
+                <div id="result-circle" class="w-40 h-40 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center shadow-inner border-4 border-white ring-4 ring-blue-100">
+                    <span id="result-display" class="text-6xl font-bold text-white">?</span>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <p class="text-gray-500 text-sm mb-1">অবশিষ্ট সংখ্যা</p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 100%"></div>
+                </div>
+                <p id="remaining-count" class="text-gray-600 text-xs mt-1 font-semibold">10 / 10</p>
+            </div>
+
+            <button id="draw-btn" onclick="drawNumber()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl text-xl transition duration-200 shadow-lg transform active:scale-95 mb-4">
+                <i class="fas fa-random mr-2"></i> নাম্বার তুলুন
+            </button>
+
+            <button onclick="resetGame()" class="text-gray-500 hover:text-red-500 text-sm underline decoration-dotted">
+                রিসেট করুন (নতুন লটারী)
+            </button>
+        </div>
+
+        <!-- History Section -->
+        <div id="history-section" class="bg-gray-50 p-4 border-t border-gray-100 hidden">
+            <h3 class="text-gray-500 text-xs font-bold uppercase tracking-wider mb-3">পূর্ববর্তী নাম্বারসমূহ</h3>
+            <div id="history-list" class="flex flex-wrap gap-2 justify-center max-h-32 overflow-y-auto">
+                <!-- History items will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal for Finish -->
+    <div id="finish-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-2xl text-center max-w-sm mx-4 number-animation">
+            <div class="text-green-500 text-5xl mb-4">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">লটারী শেষ!</h2>
+            <p class="text-gray-600 mb-6">সবগুলো নাম্বার তোলা হয়ে গেছে।</p>
+            <button onclick="resetGame()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">
+                আবার শুরু করুন
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- SECURITY FEATURES ---
+        
+        // Disable Right Click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Disable Keyboard Shortcuts (F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U)
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123) { return false; } // F12
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)){ return false; } // Ctrl+Shift+I
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)){ return false; } // Ctrl+Shift+J
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)){ return false; } // Ctrl+U
+        }
+
+        // --- APP LOGIC ---
+
+        let availableNumbers = [];
+        let totalNumbers = 0;
+        let isProcessing = false;
+
+        function startGame() {
+            const minInput = parseInt(document.getElementById('min-num').value);
+            const maxInput = parseInt(document.getElementById('max-num').value);
+            const errorMsg = document.getElementById('error-msg');
+
+            // Validation
+            if (isNaN(minInput) || isNaN(maxInput) || minInput >= maxInput) {
+                errorMsg.classList.remove('hidden');
+                return;
+            } else {
+                errorMsg.classList.add('hidden');
+            }
+
+            // Generate Number Array
+            availableNumbers = [];
+            for (let i = minInput; i <= maxInput; i++) {
+                availableNumbers.push(i);
+            }
+            totalNumbers = availableNumbers.length;
+
+            // UI Switch
+            document.getElementById('setup-section').classList.add('hidden');
+            document.getElementById('game-section').classList.remove('hidden');
+            document.getElementById('history-section').classList.remove('hidden');
+            
+            // Reset UI Elements
+            document.getElementById('result-display').textContent = "?";
+            document.getElementById('result-display').classList.remove('number-animation');
+            document.getElementById('history-list').innerHTML = '';
+            document.getElementById('finish-modal').classList.add('hidden');
+            updateProgress();
+        }
+
+        function drawNumber() {
+            if (isProcessing) return;
+            if (availableNumbers.length === 0) {
+                document.getElementById('finish-modal').classList.remove('hidden');
+                return;
+            }
+
+            isProcessing = true;
+            const drawBtn = document.getElementById('draw-btn');
+            const resultDisplay = document.getElementById('result-display');
+            const circle = document.getElementById('result-circle');
+
+            // Animation effect
+            drawBtn.disabled = true;
+            drawBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            circle.classList.add('shake');
+            
+            // Temporary shuffling effect
+            let shuffleCount = 0;
+            const shuffleInterval = setInterval(() => {
+                resultDisplay.innerText = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+                shuffleCount++;
+                if (shuffleCount > 10) {
+                    clearInterval(shuffleInterval);
+                    finalizeDraw();
+                }
+            }, 50);
+        }
+
+        function finalizeDraw() {
+            const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+            const selectedNumber = availableNumbers[randomIndex];
+
+            availableNumbers.splice(randomIndex, 1);
+
+            const resultDisplay = document.getElementById('result-display');
+            const circle = document.getElementById('result-circle');
+            
+            circle.classList.remove('shake');
+            resultDisplay.textContent = selectedNumber;
+            
+            resultDisplay.classList.remove('number-animation');
+            void resultDisplay.offsetWidth; 
+            resultDisplay.classList.add('number-animation');
+
+            addToHistory(selectedNumber);
+            updateProgress();
+
+            const drawBtn = document.getElementById('draw-btn');
+            drawBtn.disabled = false;
+            drawBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            isProcessing = false;
+
+            if (availableNumbers.length === 0) {
+                drawBtn.textContent = "লটারী শেষ";
+                drawBtn.classList.replace('bg-green-500', 'bg-gray-400');
+                drawBtn.classList.replace('hover:bg-green-600', 'hover:bg-gray-500');
+            }
+        }
+
+        function addToHistory(num) {
+            const list = document.getElementById('history-list');
+            const badge = document.createElement('div');
+            badge.className = 'w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center font-bold text-gray-600 shadow-sm number-animation text-sm';
+            badge.textContent = num;
+            list.insertBefore(badge, list.firstChild);
+        }
+
+        function updateProgress() {
+            const remaining = availableNumbers.length;
+            const percentage = (remaining / totalNumbers) * 100;
+            
+            document.getElementById('progress-bar').style.width = percentage + '%';
+            document.getElementById('remaining-count').textContent = `${remaining} টি বাকি (মোট ${totalNumbers})`;
+
+            const bar = document.getElementById('progress-bar');
+            if(percentage < 20) {
+                bar.classList.replace('bg-blue-600', 'bg-red-500');
+            } else {
+                bar.classList.add('bg-blue-600');
+                bar.classList.remove('bg-red-500');
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('setup-section').classList.remove('hidden');
+            document.getElementById('game-section').classList.add('hidden');
+            document.getElementById('history-section').classList.add('hidden');
+            document.getElementById('finish-modal').classList.add('hidden');
+            
+            const drawBtn = document.getElementById('draw-btn');
+            drawBtn.textContent = "নাম্বার তুলুন";
+            drawBtn.classList.remove('bg-gray-400', 'hover:bg-gray-500');
+            drawBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+            drawBtn.innerHTML = '<i class="fas fa-random mr-2"></i> নাম্বার তুলুন';
+        }
+    </script>
+</body>
+</html>
