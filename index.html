@@ -8,18 +8,15 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
-        
+
         body {
             font-family: 'Hind Siliguri', sans-serif;
-            /* Disable text selection */
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-
-            /* BACKGROUND IMAGE SETTINGS */
-            /* এখানে url('') এর ভেতরে আপনার ছবির লিংক দিন */
-            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://bksppsc.edu.bd/assets/img/school/slideImageTop/4.jpg');
+            background-color: #0f172a;
+            /* External school photo with local download.jpg fallback */
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+                url('https://bksppsc.edu.bd/assets/img/school/slideImageTop/4.jpg'),
+                url('./download.jpg');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -56,10 +53,10 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
 
-    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-md overflow-hidden z-10 border border-white/20">
+    <main class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-md overflow-hidden z-10 border border-white/20">
         <!-- Header -->
         <div class="bg-blue-600 p-6 text-center">
-            <h1 class="text-3xl font-bold text-white mb-2"><i class="fas fa-ticket-alt mr-2"></i>লটারী ড্র</h1>
+            <h1 class="text-3xl font-bold text-white mb-2"><i class="fas fa-ticket-alt mr-2" aria-hidden="true"></i>লটারী ড্র</h1>
             <p class="text-blue-100 text-sm"><b>বিকেএসপি পাবলিক স্কুল এন্ড কলেজ</b></p>
         </div>
 
@@ -70,60 +67,67 @@
                     <label class="block text-gray-700 text-sm font-bold mb-2" for="min-num">
                         সর্বনিম্ন সংখ্যা
                     </label>
-                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="min-num" type="number" value="1">
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="min-num" type="number" step="1" value="1">
                 </div>
                 <div>
                     <label class="block text-gray-700 text-sm font-bold mb-2" for="max-num">
                         সর্বোচ্চ সংখ্যা
                     </label>
-                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="max-num" type="number" value="10">
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="max-num" type="number" step="1" value="10">
                 </div>
             </div>
-            
-            <div id="error-msg" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded text-sm text-center">
-                দয়া করে সঠিক সংখ্যা দিন (সর্বনিম্ন < সর্বোচ্চ)
+
+            <div id="error-msg" role="alert" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded text-sm text-center">
+                দয়া করে সঠিক পূর্ণসংখ্যা দিন (সর্বনিম্ন &lt; সর্বোচ্চ)
             </div>
 
-            <button onclick="startGame()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition duration-200 shadow-lg transform active:scale-95">
+            <button id="start-btn" type="button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded transition duration-200 shadow-lg transform active:scale-95">
                 শুরু করুন
             </button>
         </div>
 
         <!-- Game Section (Initially Hidden) -->
         <div id="game-section" class="hidden p-6 text-center">
-            
             <!-- Result Display Circle -->
             <div class="flex justify-center mb-8 relative">
                 <div id="result-circle" class="w-40 h-40 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center shadow-inner border-4 border-white ring-4 ring-blue-100">
-                    <span id="result-display" class="text-6xl font-bold text-white">?</span>
+                    <span id="result-display" aria-live="polite" class="text-6xl font-bold text-white">?</span>
                 </div>
             </div>
 
             <div class="mb-6">
                 <p class="text-gray-500 text-sm mb-1">অবশিষ্ট সংখ্যা</p>
-                <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 100%"></div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 100%"></div>
                 </div>
-                <p id="remaining-count" class="text-gray-600 text-xs mt-1 font-semibold">10 / 10</p>
+                <p id="remaining-count" class="text-gray-600 text-xs mt-1 font-semibold">0 টি বাকি (মোট 0)</p>
             </div>
 
-            <button id="draw-btn" onclick="drawNumber()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl text-xl transition duration-200 shadow-lg transform active:scale-95 mb-4">
-                <i class="fas fa-random mr-2"></i> নাম্বার তুলুন
+            <button id="draw-btn" type="button" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl text-xl transition duration-200 shadow-lg transform active:scale-95 mb-4">
+                <i class="fas fa-random mr-2" aria-hidden="true"></i> নাম্বার তুলুন
             </button>
 
-            <button onclick="resetGame()" class="text-gray-500 hover:text-red-500 text-sm underline decoration-dotted">
+            <button id="reset-btn" type="button" class="text-gray-500 hover:text-red-500 text-sm underline decoration-dotted">
                 রিসেট করুন (নতুন লটারী)
             </button>
         </div>
 
         <!-- History Section -->
         <div id="history-section" class="bg-gray-50 p-4 border-t border-gray-100 hidden">
-            <h3 class="text-gray-500 text-xs font-bold uppercase tracking-wider mb-3">পূর্ববর্তী নাম্বারসমূহ</h3>
-            <div id="history-list" class="flex flex-wrap gap-2 justify-center max-h-32 overflow-y-auto">
+            <div class="flex items-center justify-between mb-3 gap-2">
+                <h3 class="text-gray-500 text-xs font-bold uppercase tracking-wider">
+                    পূর্ববর্তী নাম্বারসমূহ (<span id="drawn-count">0</span>)
+                </h3>
+                <button id="export-excel-btn" type="button" disabled class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition">
+                    <i class="fas fa-file-excel" aria-hidden="true"></i>
+                    এক্সেল ডাউনলোড
+                </button>
+            </div>
+            <div id="history-list" class="flex flex-wrap gap-2 justify-center max-h-36 overflow-y-auto py-1">
                 <!-- History items will appear here -->
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Copyright Footer -->
     <footer class="mt-8 text-center text-gray-300 text-sm font-medium z-0 bg-black/30 px-4 py-1 rounded-full backdrop-blur-sm">
@@ -131,168 +135,596 @@
     </footer>
 
     <!-- Notification Modal for Finish -->
-    <div id="finish-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div class="bg-white p-8 rounded-lg shadow-2xl text-center max-w-sm mx-4 number-animation">
+    <div id="finish-modal" role="dialog" aria-modal="true" aria-labelledby="finish-modal-title" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-lg shadow-2xl text-center max-w-sm w-full mx-4 number-animation">
             <div class="text-green-500 text-5xl mb-4">
-                <i class="fas fa-check-circle"></i>
+                <i class="fas fa-check-circle" aria-hidden="true"></i>
             </div>
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">লটারী শেষ!</h2>
+            <h2 id="finish-modal-title" class="text-2xl font-bold text-gray-800 mb-2">লটারী শেষ!</h2>
             <p class="text-gray-600 mb-6">সবগুলো নাম্বার তোলা হয়ে গেছে।</p>
-            <button onclick="resetGame()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">
-                আবার শুরু করুন
-            </button>
+            <div class="flex flex-col gap-2.5">
+                <button id="modal-export-btn" type="button" class="w-full bg-emerald-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-emerald-700 transition inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-file-excel" aria-hidden="true"></i>
+                    এক্সেল ফাইল ডাউনলোড (.xlsx)
+                </button>
+                <button id="modal-reset-btn" type="button" class="w-full bg-blue-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition">
+                    আবার শুরু করুন
+                </button>
+                <button id="modal-close-btn" type="button" class="w-full text-gray-500 hover:text-gray-700 text-sm py-1.5">
+                    বন্ধ করুন
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
-        // --- SECURITY FEATURES ---
-        
-        // Disable Right Click
-        document.addEventListener('contextmenu', event => event.preventDefault());
+        (function () {
+            'use strict';
 
-        // Disable Keyboard Shortcuts
-        document.onkeydown = function(e) {
-            if(e.keyCode == 123) { return false; } // F12
-            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)){ return false; } // Ctrl+Shift+I
-            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)){ return false; } // Ctrl+Shift+J
-            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)){ return false; } // Ctrl+U
-        }
+            const STORAGE_KEY = 'bksppsc_lottery_state_v1';
+            const MAX_RANGE_SIZE = 100000;
 
-        // --- APP LOGIC ---
+            let availableNumbers = [];
+            let drawnHistory = []; // Array of { order, number, drawnAt }
+            let totalNumbers = 0;
+            let minNumber = 1;
+            let maxNumber = 10;
+            let isProcessing = false;
+            let shuffleIntervalId = null;
+            let finishModalTimerId = null;
 
-        let availableNumbers = [];
-        let totalNumbers = 0;
-        let isProcessing = false;
-
-        function startGame() {
-            const minInput = parseInt(document.getElementById('min-num').value);
-            const maxInput = parseInt(document.getElementById('max-num').value);
-            const errorMsg = document.getElementById('error-msg');
-
-            // Validation
-            if (isNaN(minInput) || isNaN(maxInput) || minInput >= maxInput) {
-                errorMsg.classList.remove('hidden');
-                return;
-            } else {
-                errorMsg.classList.add('hidden');
-            }
-
-            // Generate Number Array
-            availableNumbers = [];
-            for (let i = minInput; i <= maxInput; i++) {
-                availableNumbers.push(i);
-            }
-            totalNumbers = availableNumbers.length;
-
-            // UI Switch
-            document.getElementById('setup-section').classList.add('hidden');
-            document.getElementById('game-section').classList.remove('hidden');
-            document.getElementById('history-section').classList.remove('hidden');
-            
-            // Reset UI Elements
-            document.getElementById('result-display').textContent = "?";
-            document.getElementById('result-display').classList.remove('number-animation');
-            document.getElementById('history-list').innerHTML = '';
-            document.getElementById('finish-modal').classList.add('hidden');
-            updateProgress();
-        }
-
-        function drawNumber() {
-            if (isProcessing) return;
-            if (availableNumbers.length === 0) {
-                document.getElementById('finish-modal').classList.remove('hidden');
-                return;
-            }
-
-            isProcessing = true;
-            const drawBtn = document.getElementById('draw-btn');
+            // DOM Elements
+            const setupSection = document.getElementById('setup-section');
+            const gameSection = document.getElementById('game-section');
+            const historySection = document.getElementById('history-section');
+            const finishModal = document.getElementById('finish-modal');
+            const minInputEl = document.getElementById('min-num');
+            const maxInputEl = document.getElementById('max-num');
+            const errorMsgEl = document.getElementById('error-msg');
             const resultDisplay = document.getElementById('result-display');
-            const circle = document.getElementById('result-circle');
+            const resultCircle = document.getElementById('result-circle');
+            const progressBar = document.getElementById('progress-bar');
+            const remainingCountEl = document.getElementById('remaining-count');
+            const drawnCountEl = document.getElementById('drawn-count');
+            const historyListEl = document.getElementById('history-list');
+            const startBtn = document.getElementById('start-btn');
+            const drawBtn = document.getElementById('draw-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const exportExcelBtn = document.getElementById('export-excel-btn');
+            const modalExportBtn = document.getElementById('modal-export-btn');
+            const modalResetBtn = document.getElementById('modal-reset-btn');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
 
-            // Animation effect
-            drawBtn.disabled = true;
-            drawBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            circle.classList.add('shake');
-            
-            // Temporary shuffling effect
-            let shuffleCount = 0;
-            const shuffleInterval = setInterval(() => {
-                resultDisplay.innerText = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
-                shuffleCount++;
-                if (shuffleCount > 10) {
-                    clearInterval(shuffleInterval);
-                    finalizeDraw();
+            function secureRandomInt(maxExclusive) {
+                if (maxExclusive <= 1) return 0;
+                if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+                    const maxUint32 = 0x100000000;
+                    const limit = maxUint32 - (maxUint32 % maxExclusive);
+                    const buf = new Uint32Array(1);
+                    let value;
+                    do {
+                        window.crypto.getRandomValues(buf);
+                        value = buf[0];
+                    } while (value >= limit);
+                    return value % maxExclusive;
                 }
-            }, 50);
-        }
-
-        function finalizeDraw() {
-            const randomIndex = Math.floor(Math.random() * availableNumbers.length);
-            const selectedNumber = availableNumbers[randomIndex];
-
-            availableNumbers.splice(randomIndex, 1);
-
-            const resultDisplay = document.getElementById('result-display');
-            const circle = document.getElementById('result-circle');
-            
-            circle.classList.remove('shake');
-            resultDisplay.textContent = selectedNumber;
-            
-            resultDisplay.classList.remove('number-animation');
-            void resultDisplay.offsetWidth; 
-            resultDisplay.classList.add('number-animation');
-
-            addToHistory(selectedNumber);
-            updateProgress();
-
-            const drawBtn = document.getElementById('draw-btn');
-            drawBtn.disabled = false;
-            drawBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-            isProcessing = false;
-
-            if (availableNumbers.length === 0) {
-                drawBtn.textContent = "লটারী শেষ";
-                drawBtn.classList.replace('bg-green-500', 'bg-gray-400');
-                drawBtn.classList.replace('hover:bg-green-600', 'hover:bg-gray-500');
+                return Math.floor(Math.random() * maxExclusive);
             }
-        }
 
-        function addToHistory(num) {
-            const list = document.getElementById('history-list');
-            const badge = document.createElement('div');
-            badge.className = 'w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center font-bold text-gray-600 shadow-sm number-animation text-sm';
-            badge.textContent = num;
-            list.insertBefore(badge, list.firstChild);
-        }
-
-        function updateProgress() {
-            const remaining = availableNumbers.length;
-            const percentage = (remaining / totalNumbers) * 100;
-            
-            document.getElementById('progress-bar').style.width = percentage + '%';
-            document.getElementById('remaining-count').textContent = `${remaining} টি বাকি (মোট ${totalNumbers})`;
-
-            const bar = document.getElementById('progress-bar');
-            if(percentage < 20) {
-                bar.classList.replace('bg-blue-600', 'bg-red-500');
-            } else {
-                bar.classList.add('bg-blue-600');
-                bar.classList.remove('bg-red-500');
+            function parseStrictInteger(rawValue) {
+                const trimmed = String(rawValue).trim();
+                if (!/^-?\d+$/.test(trimmed)) return NaN;
+                const num = Number(trimmed);
+                return Number.isSafeInteger(num) ? num : NaN;
             }
-        }
 
-        function resetGame() {
-            document.getElementById('setup-section').classList.remove('hidden');
-            document.getElementById('game-section').classList.add('hidden');
-            document.getElementById('history-section').classList.add('hidden');
-            document.getElementById('finish-modal').classList.add('hidden');
-            
-            const drawBtn = document.getElementById('draw-btn');
-            drawBtn.textContent = "নাম্বার তুলুন";
-            drawBtn.classList.remove('bg-gray-400', 'hover:bg-gray-500');
-            drawBtn.classList.add('bg-green-500', 'hover:bg-green-600');
-            drawBtn.innerHTML = '<i class="fas fa-random mr-2"></i> নাম্বার তুলুন';
-        }
+            function showError(message) {
+                errorMsgEl.textContent = message;
+                errorMsgEl.classList.remove('hidden');
+            }
+
+            function hideError() {
+                errorMsgEl.classList.add('hidden');
+            }
+
+            function saveState() {
+                try {
+                    const payload = {
+                        minNumber,
+                        maxNumber,
+                        totalNumbers,
+                        availableNumbers,
+                        drawnHistory
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                } catch (_) {
+                    // Ignore storage quota / private mode errors
+                }
+            }
+
+            function clearSavedState() {
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (_) {
+                    // Ignore storage errors
+                }
+            }
+
+            function restoreState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return false;
+                    const data = JSON.parse(raw);
+                    if (
+                        !data ||
+                        !Array.isArray(data.availableNumbers) ||
+                        !Array.isArray(data.drawnHistory) ||
+                        typeof data.totalNumbers !== 'number' ||
+                        data.totalNumbers <= 0
+                    ) {
+                        return false;
+                    }
+
+                    minNumber = data.minNumber;
+                    maxNumber = data.maxNumber;
+                    totalNumbers = data.totalNumbers;
+                    availableNumbers = data.availableNumbers;
+                    drawnHistory = data.drawnHistory;
+                    minInputEl.value = minNumber;
+                    maxInputEl.value = maxNumber;
+
+                    switchToGameUI();
+                    renderAllHistory();
+                    if (drawnHistory.length > 0) {
+                        resultDisplay.textContent = drawnHistory[drawnHistory.length - 1].number;
+                    } else {
+                        resultDisplay.textContent = '?';
+                    }
+                    updateProgress();
+                    syncDrawButtonState();
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            function switchToGameUI() {
+                setupSection.classList.add('hidden');
+                gameSection.classList.remove('hidden');
+                historySection.classList.remove('hidden');
+                finishModal.classList.add('hidden');
+            }
+
+            function syncDrawButtonState() {
+                if (availableNumbers.length === 0) {
+                    drawBtn.disabled = true;
+                    drawBtn.textContent = 'লটারী শেষ';
+                    drawBtn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                    drawBtn.classList.add('bg-gray-400', 'opacity-75', 'cursor-not-allowed');
+                } else {
+                    drawBtn.disabled = false;
+                    drawBtn.innerHTML = '<i class="fas fa-random mr-2" aria-hidden="true"></i> নাম্বার তুলুন';
+                    drawBtn.classList.remove('bg-gray-400', 'opacity-50', 'opacity-75', 'cursor-not-allowed');
+                    drawBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+                }
+                exportExcelBtn.disabled = drawnHistory.length === 0;
+            }
+
+            function startGame() {
+                const minVal = parseStrictInteger(minInputEl.value);
+                const maxVal = parseStrictInteger(maxInputEl.value);
+
+                if (!Number.isInteger(minVal) || !Number.isInteger(maxVal) || minVal >= maxVal) {
+                    showError('দয়া করে সঠিক পূর্ণসংখ্যা দিন (সর্বনিম্ন < সর্বোচ্চ)');
+                    return;
+                }
+
+                const rangeSize = maxVal - minVal + 1;
+                if (rangeSize > MAX_RANGE_SIZE) {
+                    showError(`সর্বোচ্চ ${MAX_RANGE_SIZE.toLocaleString('en-US')}টি সংখ্যার রেঞ্জ ব্যবহার করা যাবে`);
+                    return;
+                }
+
+                hideError();
+                minNumber = minVal;
+                maxNumber = maxVal;
+                availableNumbers = [];
+                for (let i = minVal; i <= maxVal; i++) {
+                    availableNumbers.push(i);
+                }
+                drawnHistory = [];
+                totalNumbers = availableNumbers.length;
+
+                switchToGameUI();
+                resultDisplay.textContent = '?';
+                resultDisplay.classList.remove('number-animation');
+                historyListEl.innerHTML = '';
+                updateProgress();
+                syncDrawButtonState();
+                saveState();
+            }
+
+            function drawNumber() {
+                if (isProcessing) return;
+                if (availableNumbers.length === 0) {
+                    finishModal.classList.remove('hidden');
+                    return;
+                }
+
+                isProcessing = true;
+                drawBtn.disabled = true;
+                drawBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                resultCircle.classList.add('shake');
+
+                let shuffleCount = 0;
+                if (shuffleIntervalId !== null) {
+                    clearInterval(shuffleIntervalId);
+                }
+                shuffleIntervalId = setInterval(() => {
+                    resultDisplay.textContent = availableNumbers[secureRandomInt(availableNumbers.length)];
+                    shuffleCount++;
+                    if (shuffleCount > 10) {
+                        clearInterval(shuffleIntervalId);
+                        shuffleIntervalId = null;
+                        finalizeDraw();
+                    }
+                }, 50);
+            }
+
+            function finalizeDraw() {
+                if (availableNumbers.length === 0) {
+                    isProcessing = false;
+                    syncDrawButtonState();
+                    return;
+                }
+
+                const randomIndex = secureRandomInt(availableNumbers.length);
+                const selectedNumber = availableNumbers[randomIndex];
+                availableNumbers.splice(randomIndex, 1);
+
+                const entry = {
+                    order: drawnHistory.length + 1,
+                    number: selectedNumber,
+                    drawnAt: new Date().toISOString()
+                };
+                drawnHistory.push(entry);
+
+                resultCircle.classList.remove('shake');
+                resultDisplay.textContent = selectedNumber;
+                resultDisplay.classList.remove('number-animation');
+                void resultDisplay.offsetWidth;
+                resultDisplay.classList.add('number-animation');
+
+                prependHistoryBadge(selectedNumber);
+                updateProgress();
+                saveState();
+
+                isProcessing = false;
+                syncDrawButtonState();
+
+                if (availableNumbers.length === 0) {
+                    if (finishModalTimerId !== null) {
+                        clearTimeout(finishModalTimerId);
+                    }
+                    finishModalTimerId = setTimeout(() => {
+                        finishModalTimerId = null;
+                        finishModal.classList.remove('hidden');
+                    }, 550);
+                }
+            }
+
+            function prependHistoryBadge(num) {
+                const badge = document.createElement('div');
+                badge.className = 'w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center font-bold text-gray-600 shadow-sm number-animation text-sm';
+                badge.textContent = num;
+                historyListEl.insertBefore(badge, historyListEl.firstChild);
+            }
+
+            function renderAllHistory() {
+                historyListEl.innerHTML = '';
+                for (let i = 0; i < drawnHistory.length; i++) {
+                    prependHistoryBadge(drawnHistory[i].number);
+                }
+            }
+
+            function updateProgress() {
+                const remaining = availableNumbers.length;
+                const percentage = totalNumbers > 0 ? (remaining / totalNumbers) * 100 : 0;
+
+                progressBar.style.width = percentage + '%';
+                remainingCountEl.textContent = `${remaining} টি বাকি (মোট ${totalNumbers})`;
+                drawnCountEl.textContent = drawnHistory.length;
+
+                if (percentage < 20) {
+                    progressBar.classList.remove('bg-blue-600');
+                    progressBar.classList.add('bg-red-500');
+                } else {
+                    progressBar.classList.add('bg-blue-600');
+                    progressBar.classList.remove('bg-red-500');
+                }
+            }
+
+            function resetGame(skipConfirm) {
+                if (!skipConfirm && drawnHistory.length > 0 && availableNumbers.length > 0) {
+                    const ok = window.confirm('চলমান লটারী রিসেট করতে চান? বর্তমান ফলাফল মুছে যাবে।');
+                    if (!ok) return;
+                }
+
+                if (shuffleIntervalId !== null) {
+                    clearInterval(shuffleIntervalId);
+                    shuffleIntervalId = null;
+                }
+                if (finishModalTimerId !== null) {
+                    clearTimeout(finishModalTimerId);
+                    finishModalTimerId = null;
+                }
+
+                isProcessing = false;
+                availableNumbers = [];
+                drawnHistory = [];
+                totalNumbers = 0;
+                clearSavedState();
+
+                resultCircle.classList.remove('shake');
+                setupSection.classList.remove('hidden');
+                gameSection.classList.add('hidden');
+                historySection.classList.add('hidden');
+                finishModal.classList.add('hidden');
+                historyListEl.innerHTML = '';
+                resultDisplay.textContent = '?';
+                syncDrawButtonState();
+            }
+
+            // --- PURE JS XLSX GENERATOR (Zero external dependency, works offline) ---
+
+            function escapeXml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&apos;');
+            }
+
+            function colIndexToLetter(index) {
+                let col = '';
+                let n = index + 1;
+                while (n > 0) {
+                    const rem = (n - 1) % 26;
+                    col = String.fromCharCode(65 + rem) + col;
+                    n = Math.floor((n - 1) / 26);
+                }
+                return col;
+            }
+
+            function buildWorksheetXml(rows) {
+                let rowsXml = '';
+                for (let r = 0; r < rows.length; r++) {
+                    const rowNum = r + 1;
+                    let cellsXml = '';
+                    const row = rows[r];
+                    for (let c = 0; c < row.length; c++) {
+                        const ref = colIndexToLetter(c) + rowNum;
+                        const val = row[c];
+                        if (typeof val === 'number' && Number.isFinite(val)) {
+                            cellsXml += `<c r="${ref}"><v>${val}</v></c>`;
+                        } else {
+                            cellsXml += `<c r="${ref}" t="inlineStr"><is><t>${escapeXml(val)}</t></is></c>`;
+                        }
+                    }
+                    rowsXml += `<row r="${rowNum}">${cellsXml}</row>`;
+                }
+
+                return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+                    '<cols>' +
+                    '<col min="1" max="1" width="12" customWidth="1"/>' +
+                    '<col min="2" max="2" width="20" customWidth="1"/>' +
+                    '<col min="3" max="3" width="26" customWidth="1"/>' +
+                    '</cols>' +
+                    `<sheetData>${rowsXml}</sheetData>` +
+                    '</worksheet>';
+            }
+
+            const CRC_TABLE = (() => {
+                const table = new Uint32Array(256);
+                for (let i = 0; i < 256; i++) {
+                    let c = i;
+                    for (let k = 0; k < 8; k++) {
+                        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+                    }
+                    table[i] = c >>> 0;
+                }
+                return table;
+            })();
+
+            function crc32(bytes) {
+                let crc = 0xffffffff;
+                for (let i = 0; i < bytes.length; i++) {
+                    crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+                }
+                return (crc ^ 0xffffffff) >>> 0;
+            }
+
+            function createZipBlob(entries) {
+                const encoder = new TextEncoder();
+                const localParts = [];
+                const centralParts = [];
+                let offset = 0;
+
+                const now = new Date();
+                const dosTime = ((now.getHours() & 0x1f) << 11) |
+                    ((now.getMinutes() & 0x3f) << 5) |
+                    ((now.getSeconds() >> 1) & 0x1f);
+                const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) |
+                    (((now.getMonth() + 1) & 0x0f) << 5) |
+                    (now.getDate() & 0x1f);
+
+                for (const entry of entries) {
+                    const nameBytes = encoder.encode(entry.name);
+                    const dataBytes = encoder.encode(entry.content);
+                    const crc = crc32(dataBytes);
+                    const size = dataBytes.length;
+
+                    const localHeader = new Uint8Array(30 + nameBytes.length);
+                    const lv = new DataView(localHeader.buffer);
+                    lv.setUint32(0, 0x04034b50, true);
+                    lv.setUint16(4, 20, true);
+                    lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+                    lv.setUint16(8, 0, true);      // Store (no compression)
+                    lv.setUint16(10, dosTime, true);
+                    lv.setUint16(12, dosDate, true);
+                    lv.setUint32(14, crc, true);
+                    lv.setUint32(18, size, true);
+                    lv.setUint32(22, size, true);
+                    lv.setUint16(26, nameBytes.length, true);
+                    lv.setUint16(28, 0, true);
+                    localHeader.set(nameBytes, 30);
+
+                    localParts.push(localHeader, dataBytes);
+
+                    const centralHeader = new Uint8Array(46 + nameBytes.length);
+                    const cv = new DataView(centralHeader.buffer);
+                    cv.setUint32(0, 0x02014b50, true);
+                    cv.setUint16(4, 20, true);
+                    cv.setUint16(6, 20, true);
+                    cv.setUint16(8, 0x0800, true);
+                    cv.setUint16(10, 0, true);
+                    cv.setUint16(12, dosTime, true);
+                    cv.setUint16(14, dosDate, true);
+                    cv.setUint32(16, crc, true);
+                    cv.setUint32(20, size, true);
+                    cv.setUint32(24, size, true);
+                    cv.setUint16(28, nameBytes.length, true);
+                    cv.setUint16(30, 0, true);
+                    cv.setUint16(32, 0, true);
+                    cv.setUint16(34, 0, true);
+                    cv.setUint16(36, 0, true);
+                    cv.setUint32(38, 0, true);
+                    cv.setUint32(42, offset, true);
+                    centralHeader.set(nameBytes, 46);
+
+                    centralParts.push(centralHeader);
+                    offset += localHeader.length + dataBytes.length;
+                }
+
+                const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+                const endRecord = new Uint8Array(22);
+                const ev = new DataView(endRecord.buffer);
+                ev.setUint32(0, 0x06054b50, true);
+                ev.setUint16(4, 0, true);
+                ev.setUint16(6, 0, true);
+                ev.setUint16(8, entries.length, true);
+                ev.setUint16(10, entries.length, true);
+                ev.setUint32(12, centralSize, true);
+                ev.setUint32(16, offset, true);
+                ev.setUint16(20, 0, true);
+
+                return new Blob([...localParts, ...centralParts, endRecord], {
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                });
+            }
+
+            function formatLocalTimestamp(isoString) {
+                const d = new Date(isoString);
+                const pad = n => String(n).padStart(2, '0');
+                return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
+                    `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+            }
+
+            function exportToExcel() {
+                if (drawnHistory.length === 0) return;
+
+                const rows = [
+                    ['ক্রম', 'উত্তোলিত নাম্বার', 'উত্তোলনের সময়']
+                ];
+                for (const item of drawnHistory) {
+                    rows.push([
+                        item.order,
+                        item.number,
+                        formatLocalTimestamp(item.drawnAt)
+                    ]);
+                }
+
+                const contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+                    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+                    '<Default Extension="xml" ContentType="application/xml"/>' +
+                    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+                    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+                    '</Types>';
+
+                const rootRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+                    '</Relationships>';
+
+                const workbookRelsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+                    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+                    '</Relationships>';
+
+                const workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+                    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+                    '<sheets><sheet name="Lottery_Results" sheetId="1" r:id="rId1"/></sheets>' +
+                    '</workbook>';
+
+                const sheet1Xml = buildWorksheetXml(rows);
+
+                const blob = createZipBlob([
+                    { name: '[Content_Types].xml', content: contentTypesXml },
+                    { name: '_rels/.rels', content: rootRelsXml },
+                    { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
+                    { name: 'xl/workbook.xml', content: workbookXml },
+                    { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml }
+                ]);
+
+                const now = new Date();
+                const pad = n => String(n).padStart(2, '0');
+                const filename = `lottery_bksppsc_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}.xlsx`;
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            // Event Listeners
+            startBtn.addEventListener('click', startGame);
+            drawBtn.addEventListener('click', drawNumber);
+            resetBtn.addEventListener('click', () => resetGame(false));
+            exportExcelBtn.addEventListener('click', exportToExcel);
+            modalExportBtn.addEventListener('click', exportToExcel);
+            modalResetBtn.addEventListener('click', () => resetGame(true));
+            modalCloseBtn.addEventListener('click', () => finishModal.classList.add('hidden'));
+
+            [minInputEl, maxInputEl].forEach(input => {
+                input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') startGame();
+                });
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !finishModal.classList.contains('hidden')) {
+                    finishModal.classList.add('hidden');
+                }
+            });
+
+            window.addEventListener('beforeunload', e => {
+                if (drawnHistory.length > 0 && availableNumbers.length > 0) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            // Initialize
+            restoreState();
+        })();
     </script>
 </body>
 </html>
